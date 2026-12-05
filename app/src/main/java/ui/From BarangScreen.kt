@@ -1,6 +1,7 @@
 
 package com.example.barangku.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,20 +55,20 @@ fun FormBarangScreen(
         it.id == barangId
     }
 
-    var namaBarang by remember(barangId) {
-        mutableStateOf(barang?.namaBarang ?: "")
+    var namaBarang by remember {
+        mutableStateOf("")
     }
 
-    var lokasiSimpan by remember(barangId) {
-        mutableStateOf(barang?.lokasiSimpan ?: "")
+    var lokasiSimpan by remember {
+        mutableStateOf("")
     }
 
-    var keterangan by remember(barangId) {
-        mutableStateOf(barang?.keterangan ?: "")
+    var keterangan by remember {
+        mutableStateOf("")
     }
 
-    var tersedia by remember(barangId) {
-        mutableStateOf(barang?.tersedia ?: true)
+    var tersedia by remember {
+        mutableStateOf(true)
     }
 
     var pesanError by remember {
@@ -75,6 +77,16 @@ fun FormBarangScreen(
 
     val modeEdit = barangId != null
 
+    // Mengisi data lama ketika data barang selesai dimuat
+    LaunchedEffect(barang) {
+        if (barang != null) {
+            namaBarang = barang.namaBarang
+            lokasiSimpan = barang.lokasiSimpan
+            keterangan = barang.keterangan
+            tersedia = barang.tersedia
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -82,6 +94,7 @@ fun FormBarangScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+
         Text(
             text = if (modeEdit) "Edit Barang" else "Tambah Barang",
             fontSize = 26.sp,
@@ -101,13 +114,16 @@ fun FormBarangScreen(
 
         Spacer(modifier = Modifier.height(4.dp))
 
+        // Nama Barang
         OutlinedTextField(
             value = namaBarang,
             onValueChange = {
                 namaBarang = it
                 pesanError = ""
             },
-            label = { Text("Nama Barang") },
+            label = {
+                Text("Nama Barang")
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
@@ -121,12 +137,15 @@ fun FormBarangScreen(
             )
         )
 
+        // Lokasi Penyimpanan
         OutlinedTextField(
             value = lokasiSimpan,
             onValueChange = {
                 lokasiSimpan = it
             },
-            label = { Text("Lokasi Penyimpanan") },
+            label = {
+                Text("Lokasi Penyimpanan")
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -139,12 +158,15 @@ fun FormBarangScreen(
             )
         )
 
+        // Keterangan
         OutlinedTextField(
             value = keterangan,
             onValueChange = {
                 keterangan = it
             },
-            label = { Text("Keterangan") },
+            label = {
+                Text("Keterangan")
+            },
             modifier = Modifier.fillMaxWidth(),
             minLines = 3,
             shape = RoundedCornerShape(14.dp),
@@ -158,6 +180,7 @@ fun FormBarangScreen(
             )
         )
 
+        // Status Ketersediaan
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -165,7 +188,10 @@ fun FormBarangScreen(
                     color = PinkSoft,
                     shape = RoundedCornerShape(14.dp)
                 )
-                .padding(horizontal = 12.dp, vertical = 4.dp),
+                .padding(
+                    horizontal = 12.dp,
+                    vertical = 4.dp
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(
@@ -187,6 +213,7 @@ fun FormBarangScreen(
             )
         }
 
+        // Pesan Validasi
         if (pesanError.isNotEmpty()) {
             Text(
                 text = pesanError,
@@ -197,6 +224,7 @@ fun FormBarangScreen(
 
         Spacer(modifier = Modifier.height(4.dp))
 
+        // Tombol Simpan
         Button(
             onClick = {
                 if (namaBarang.isBlank()) {
@@ -235,6 +263,7 @@ fun FormBarangScreen(
             )
         }
 
+        // Tombol Batal
         OutlinedButton(
             onClick = onSelesai,
             modifier = Modifier
@@ -244,7 +273,7 @@ fun FormBarangScreen(
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = PinkPrimary
             ),
-            border = androidx.compose.foundation.BorderStroke(
+            border = BorderStroke(
                 1.dp,
                 PinkPrimary
             )

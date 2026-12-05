@@ -14,7 +14,8 @@ import com.example.barangku.viewmodel.SettingsViewModel
 fun BarangKuNavGraph(
     navController: NavHostController,
     barangViewModel: BarangViewModel,
-    settingsViewModel: SettingsViewModel
+    settingsViewModel: SettingsViewModel,
+    postViewModel: PostViewModel
 ) {
     NavHost(
         navController = navController,
@@ -22,9 +23,7 @@ fun BarangKuNavGraph(
     ) {
 
         // HALAMAN DAFTAR BARANG
-        composable(
-            route = Screen.DaftarBarang.route
-        ) {
+        composable(route = Screen.DaftarBarang.route) {
             DaftarBarangScreen(
                 viewModel = barangViewModel,
                 settingsViewModel = settingsViewModel,
@@ -40,6 +39,9 @@ fun BarangKuNavGraph(
                 },
                 onPengaturan = {
                     navController.navigate(Screen.Settings.route)
+                },
+                onPostApi = {
+                    navController.navigate("posts")
                 }
             )
         }
@@ -100,12 +102,20 @@ fun BarangKuNavGraph(
         }
 
         // HALAMAN SETTINGS
-        composable(
-            route = Screen.Settings.route
-        ) {
+        composable(route = Screen.Settings.route) {
             SettingsScreen(
                 viewModel = settingsViewModel,
                 onKembali = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // HALAMAN POST API
+        composable(route = "posts") {
+            PostRoute(
+                viewModel = postViewModel,
+                onBack = {
                     navController.popBackStack()
                 }
             )

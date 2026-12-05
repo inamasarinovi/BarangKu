@@ -8,9 +8,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.compose.rememberNavController
 import com.example.barangku.database.BarangDatabase
+import com.example.barangku.data.NetworkModule
+import com.example.barangku.data.PostRepository
 import com.example.barangku.repository.BarangRepository
 import com.example.barangku.repository.UserPreferencesRepository
 import com.example.barangku.ui.BarangKuNavGraph
+import com.example.barangku.ui.PostViewModel
+import com.example.barangku.ui.PostViewModelFactory
 import com.example.barangku.ui.theme.BarangKuTheme
 import com.example.barangku.viewmodel.BarangKuViewModelFactory
 import com.example.barangku.viewmodel.BarangViewModel
@@ -20,37 +24,38 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
 
-        // Membuat database Room
         val database = BarangDatabase.getDatabase(applicationContext)
 
-        // Membuat Repository
-        val barangRepository = BarangRepository(
-            database.barangDao()
-        )
+        val barangRepository = BarangRepository(database.barangDao())
+        val preferencesRepository =
+            UserPreferencesRepository(applicationContext)
 
-        val preferencesRepository = UserPreferencesRepository(
-            applicationContext
-        )
-
-        // Membuat ViewModel Factory
         val factory = BarangKuViewModelFactory(
             barangRepository,
             preferencesRepository
         )
 
-        // Membuat BarangViewModel
-        val barangViewModel = ViewModelProvider(
-            this,
-            factory
-        )[BarangViewModel::class.java]
+        // ViewModel BarangKu
+        val barangViewModel =
+            ViewModelProvider(this, factory)
+                .get(BarangViewModel::class.java)
 
-        val settingsViewModel = ViewModelProvider(
-            this,
-            factory
-        )[SettingsViewModel::class.java]
+        val settingsViewModel =
+            ViewModelProvider(this, factory)
+                .get(SettingsViewModel::class.java)
+
+        // Repository Retrofit
+        val postRepository = PostRepository(NetworkModule.api)
+
+        // Factory Post API
+        val postFactory = PostViewModelFactory(postRepository)
+
+        // ViewModel Post API
+        val postViewModel =
+            ViewModelProvider(this, postFactory)
+                .get(PostViewModel::class.java)
 
         setContent {
             BarangKuTheme {
@@ -59,7 +64,8 @@ class MainActivity : ComponentActivity() {
                 BarangKuNavGraph(
                     navController = navController,
                     barangViewModel = barangViewModel,
-                    settingsViewModel = settingsViewModel
+                    settingsViewModel = settingsViewModel,
+                    postViewModel = postViewModel
                 )
             }
         }

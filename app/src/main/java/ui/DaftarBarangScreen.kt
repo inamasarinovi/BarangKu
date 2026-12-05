@@ -1,3 +1,4 @@
+
 package com.example.barangku.ui
 
 import androidx.compose.foundation.background
@@ -19,7 +20,6 @@ import com.example.barangku.viewmodel.SettingsViewModel
 
 private val PinkBackground = Color(0xFFFFF7F8)
 private val PinkPrimary = Color(0xFFD98296)
-private val PinkSoft = Color(0xFFFCE8ED)
 private val TextDark = Color(0xFF383238)
 private val TextGray = Color(0xFF888087)
 private val GreenSoft = Color(0xFFE5F3EA)
@@ -33,10 +33,10 @@ fun DaftarBarangScreen(
     settingsViewModel: SettingsViewModel,
     onTambahBarang: () -> Unit,
     onDetailBarang: (Int) -> Unit,
-    onPengaturan: () -> Unit
+    onPengaturan: () -> Unit,
+    onPostApi: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
     val modeRingkas by settingsViewModel.modeRingkas
         .collectAsStateWithLifecycle()
 
@@ -86,11 +86,22 @@ fun DaftarBarangScreen(
                     )
                 }
 
-                TextButton(onClick = onPengaturan) {
-                    Text(
-                        text = "Pengaturan",
-                        color = PinkPrimary
-                    )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onPostApi) {
+                        Text(
+                            text = "Post API",
+                            color = PinkPrimary
+                        )
+                    }
+
+                    TextButton(onClick = onPengaturan) {
+                        Text(
+                            text = "Pengaturan",
+                            color = PinkPrimary
+                        )
+                    }
                 }
             }
 
@@ -118,10 +129,8 @@ fun DaftarBarangScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             if (uiState.daftarBarang.isEmpty()) {
-
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize(),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -130,9 +139,7 @@ fun DaftarBarangScreen(
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
-
             } else {
-
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 90.dp),
@@ -164,7 +171,6 @@ fun DaftarBarangScreen(
                                     if (modeRingkas) 12.dp else 16.dp
                                 )
                             ) {
-
                                 Text(
                                     text = barang.namaBarang,
                                     style = MaterialTheme.typography.titleMedium,
@@ -173,7 +179,9 @@ fun DaftarBarangScreen(
                                 )
 
                                 if (!modeRingkas) {
-                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Spacer(
+                                        modifier = Modifier.height(6.dp)
+                                    )
 
                                     Text(
                                         text = "Lokasi: ${barang.lokasiSimpan}",
@@ -182,7 +190,9 @@ fun DaftarBarangScreen(
                                     )
                                 }
 
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(
+                                    modifier = Modifier.height(8.dp)
+                                )
 
                                 Row(
                                     modifier = Modifier
