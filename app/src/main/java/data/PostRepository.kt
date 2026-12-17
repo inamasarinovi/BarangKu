@@ -1,12 +1,15 @@
+
 package com.example.barangku.data
 
 class PostRepository(
     private val api: PostApiService
 ) {
 
-    suspend fun getPosts(): List<PostDto> =
-        api.getPosts()
+    suspend fun refreshPosts(): List<PostDto> {
+        return api.getPosts()
+    }
 
-    suspend fun getPost(id: Int): PostDto =
-        api.getPost(id)
+    suspend fun getPost(id: Int): PostDto {
+        return api.getPost(id)
+    }
 }

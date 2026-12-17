@@ -23,7 +23,7 @@ class PostViewModel(
             _uiState.value = PostUiState.Loading
 
             _uiState.value = try {
-                val data = repository.getPosts()
+                val data = repository.refreshPosts()
 
                 if (data.isEmpty()) {
                     PostUiState.Empty
