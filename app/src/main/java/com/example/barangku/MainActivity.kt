@@ -50,7 +50,10 @@ class MainActivity : ComponentActivity() {
         val postRepository = PostRepository(NetworkModule.api)
 
         // Factory Post API
-        val postFactory = PostViewModelFactory(postRepository)
+        val postFactory = PostViewModelFactory(
+            postRepository,
+            barangRepository
+        )
 
         // ViewModel Post API
         val postViewModel =
