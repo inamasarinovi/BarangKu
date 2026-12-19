@@ -19,6 +19,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +42,7 @@ fun PostRoute(
     }
 
     val state by viewModel.uiState.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
 
     Column(
         modifier = Modifier
@@ -69,6 +71,16 @@ fun PostRoute(
             )
         }
 
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = viewModel::onSearchQueryChange,
+            label = { Text("Cari judul post") },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp),
+            singleLine = true
+        )
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -92,7 +104,15 @@ fun PostRoute(
                 }
 
                 is PostUiState.Success -> {
-                    PostList(posts = value.posts)
+                    Column {
+                        Text(
+                            text = "Total barang tersimpan: ${value.totalBarang}",
+                            modifier = Modifier.padding(12.dp),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+
+                        PostList(posts = value.posts)
+                    }
                 }
             }
         }
