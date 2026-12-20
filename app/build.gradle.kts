@@ -45,6 +45,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -54,7 +55,6 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     // Navigation Compose
     implementation(libs.androidx.navigation.compose)
-
 // Room Database
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
