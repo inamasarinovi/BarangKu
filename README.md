@@ -1,15 +1,19 @@
 # BarangKu
 
-**BarangKu** adalah aplikasi Android sederhana untuk membantu pengguna mencatat dan mengelola barang beserta lokasi penyimpanannya. Aplikasi ini dikembangkan menggunakan Kotlin dan Jetpack Compose.
+Barangku adalah aplikasi Android sederhana untuk membantu pengguna mencatat dan mengelola barang beserta lokasi penyimpanannya. Aplikasi ini dikembangkan menggunakan Kotlin dan Jetpack Compose.
 
 ## Fitur Aplikasi
-1. **Daftar Barang** – Menampilkan daftar barang yang tersimpan.
-2. **Detail Barang** – Menampilkan informasi lengkap barang.
-3. **Tambah dan Edit Barang** – Menambahkan barang baru atau mengubah informasi barang.
-4. **Hapus Barang** – Menghapus data barang.
-5. **Status Ketersediaan** – Mengubah status ketersediaan barang.
-6. **Pengaturan Tampilan** – Mengaktifkan atau menonaktifkan mode tampilan ringkas.
-7. **REST API dengan Retrofit** – Mengambil dan menampilkan data post dari JSONPlaceholder.
+1. Daftar Barang: menampilkan daftar barang yang tersimpan
+2. Detail Barang: menampilkan informasi lengkap barang
+3. Tambah dan Edit Barang: menambahkan barang baru atau mengubah informasi barang
+4. Hapus Barang: menghapus data barang
+5. Status Ketersediaan: mengubah status ketersediaan barang
+6. Pengaturan Tampilan: mengaktifkan atau menonaktifkan mode tampilan ringkas
+7. REST API dengan Retrofit: mengambil dan menampilkan data post dari JSONPlaceholder
+8. Reactive Search: melakukan pencarian post berdasarkan judul secara otomatis ketika pengguna mengetik
+9. Pengelolaan Data dengan Flow dan StateFlow: mengelola perubahan data dan memprbarui tampilan aplikasi secara reaktif
+10. Refresh Data: memuat ulang data dari REST API
+11. Penanganan Loading dan Error: menampilkan kondisi saat data sedang dimuat, berhasi ditampilkan, kosong, atau mengalami kesalahan, serta menyediakan fitur coba lagi
 
 ## Teknologi yang Digunakan
 - Kotlin
@@ -21,16 +25,16 @@
 - Retrofit
 - Gson
 - ViewModel
+- Coroutines
+- Flow
 - StateFlow
 - JSONPlaceholder API
 
 ## Sumber API
 Aplikasi menggunakan JSONPlaceholder sebagai layanan REST API untuk keperluan pengujian.
 Endpoint:
-`https://jsonplaceholder.typicode.com/posts`
+https://jsonplaceholder.typicode.com/posts
 
-## Cara Menjalankan Aplikasi
-1. Clone repository ini.
-2. Buka project menggunakan Android Studio.
-3. Tunggu proses Gradle Sync selesai.
-4. Jalankan aplikasi menggunakan emulator atau perangkat Android.
+# Repository
+Source code dapat dilihat melalui repository GitHub berikut:
+https://github.com/inamsarinovi/BarangKu.git
