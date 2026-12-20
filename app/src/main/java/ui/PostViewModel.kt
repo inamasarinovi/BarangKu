@@ -3,6 +3,7 @@ package com.example.barangku.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.barangku.data.PostDto
 import com.example.barangku.data.PostRepository
 import com.example.barangku.repository.BarangRepository
 import kotlinx.coroutines.CancellationException
@@ -13,8 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 @OptIn(FlowPreview::class)
@@ -34,46 +34,82 @@ class PostViewModel(
     val searchQuery: StateFlow<String> =
         _searchQuery.asStateFlow()
 
-    fun onSearchQueryChange(query: String) {
-        _searchQuery.value = query
-    }
+    private val _posts =
+        MutableStateFlow<List<PostDto>?>(null)
 
-    fun loadPosts() {
+    private var isLoading = false
+
+    init {
         viewModelScope.launch {
             combine(
-                repository.observePosts(),
+                _posts,
                 barangRepository.getAllBarang(),
                 searchQuery
                     .debounce(400)
                     .distinctUntilChanged()
             ) { posts, barang, query ->
 
-                val filteredPosts = posts.filter {
-                    it.title.contains(query, ignoreCase = true)
-                }
-
-                if (filteredPosts.isEmpty()) {
-                    PostUiState.Empty
+                if (posts == null) {
+                    PostUiState.Loading
                 } else {
-                    PostUiState.Success(
-                        posts = filteredPosts,
-                        totalBarang = barang.size
-                    )
-                }
-            }
-                .onStart {
-                    _uiState.value = PostUiState.Loading
-                }
-                .catch { e ->
-                    if (e is CancellationException) throw e
+                    val filteredPosts = posts.filter {
+                        it.title.contains(query, ignoreCase = true)
+                    }
 
-                    _uiState.value = PostUiState.Error(
-                        e.message ?: "Gagal memuat data"
-                    )
+                    if (filteredPosts.isEmpty()) {
+                        PostUiState.Empty
+                    } else {
+                        PostUiState.Success(
+                            posts = filteredPosts,
+                            totalBarang = barang.size
+                        )
+                    }
                 }
-                .collect { state ->
+            }.collect { state ->
+                if (!isLoading) {
                     _uiState.value = state
                 }
+            }
+        }
+    }
+
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun loadPosts() {
+        refreshPosts()
+    }
+
+    fun refreshPosts() {
+        if (isLoading) return
+
+        viewModelScope.launch {
+            isLoading = true
+
+            val previousState = _uiState.value
+
+            if (previousState is PostUiState.Success) {
+                _uiState.value = PostUiState.Refreshing(
+                    posts = previousState.posts,
+                    totalBarang = previousState.totalBarang
+                )
+            } else {
+                _uiState.value = PostUiState.Loading
+            }
+
+            try {
+                val result = repository.refreshPosts()
+                _posts.value = result
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = PostUiState.Error(
+                    e.message ?: "Gagal memuat data. Periksa koneksi internet."
+                )
+            } finally {
+                isLoading = false
+            }
         }
     }
 }

@@ -88,8 +88,26 @@ fun PostRoute(
             contentAlignment = Alignment.Center
         ) {
             when (val value = state) {
+
                 PostUiState.Loading -> {
                     CircularProgressIndicator()
+                }
+
+                is PostUiState.Refreshing -> {
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Text(
+                            text = "Memperbarui data...",
+                            modifier = Modifier.padding(12.dp)
+                        )
+
+                        CircularProgressIndicator(
+                            modifier = Modifier.padding(12.dp)
+                        )
+
+                        PostList(posts = value.posts)
+                    }
                 }
 
                 PostUiState.Empty -> {
@@ -99,12 +117,14 @@ fun PostRoute(
                 is PostUiState.Error -> {
                     ErrorView(
                         message = value.message,
-                        onRetry = viewModel::loadPosts
+                        onRetry = viewModel::refreshPosts
                     )
                 }
 
                 is PostUiState.Success -> {
-                    Column {
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
                         Text(
                             text = "Total barang tersimpan: ${value.totalBarang}",
                             modifier = Modifier.padding(12.dp),
@@ -141,7 +161,12 @@ fun ErrorView(
             modifier = Modifier.padding(vertical = 12.dp)
         )
 
-        Button(onClick = onRetry) {
+        Button(
+            onClick = onRetry,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFD98296)
+            )
+        ) {
             Text("Coba Lagi")
         }
     }
